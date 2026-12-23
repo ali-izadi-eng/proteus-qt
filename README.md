@@ -1,10 +1,10 @@
 # ProteusClone
 
-پروژه شبیه‌سازی و طراحی مدارات الکترونیکی (مشابه Proteus) با C++17 و Qt.
+An electronic circuit design and simulation application inspired by Proteus, developed using **C++17** and **Qt**.
 
-> رابط کاربری (دکمه‌ها، منوها، عنوان‌ها) به‌طور کامل انگلیسی است؛
-> کامنت‌های داخل کد برای مستندسازی به فارسی نوشته شده‌اند.
+> The user interface (buttons, menus, and labels) is entirely in English. Code comments are currently written in Persian for documentation purposes.
 
+---
 
 ## Screenshots
 
@@ -14,312 +14,678 @@
   <img src="screenshots/photo_3_2026-12-23_06-41-51.jpg" width="32%">
 </p>
 
-## ساختار درختی پروژه
+---
 
-پروژه به‌صورت ماژولار طراحی شده تا هر بخش (فیچر) در فولدر و فایل‌های
-مستقل خودش قرار بگیرد و از طریق include بین بخش‌ها به هم متصل شود.
-با اضافه شدن بخش‌های بعدی، این ساختار گسترش پیدا می‌کند.
+## Project Structure
 
-```
+The project follows a modular architecture, where each feature is organized into its own dedicated directories and files. Modules are connected through header inclusions (`#include`).
+
+This structure is designed to support future expansion without introducing unnecessary dependencies between components.
+
+```text
 ProteusClone/
 ├── CMakeLists.txt
 ├── README.md
 └── src/
-    ├── main.cpp                          # نقطه ورود برنامه
+    ├── main.cpp                          # Application entry point
     │
-    ├── core/                             # منطق هسته‌ای، مستقل از UI
-    │   ├── PageSize.h/.cpp                # تعریف ابعاد استاندارد صفحه (A4, A3, ...)
-    │   ├── Project.h/.cpp                 # مدل داده‌ی یک پروژه/سند
-    │   ├── ProjectManager.h/.cpp          # ایجاد/باز کردن/نگهداری پروژه فعلی
-    │   ├── RecentProjectsManager.h/.cpp   # مدیریت لیست پروژه‌های اخیر (QSettings)
-    │   ├── ComponentCatalog.h/.cpp        # کاتالوگ ثابت قطعات (نوع، دسته، نام)
-    │   ├── LogicTypes.h/.cpp              # سطح منطقی High/Low/Undefined + آستانه‌های سراسری
-    │   ├── LogicGateModel.h/.cpp          # مدل رفتاری گیت‌های AND/OR/NOT/XOR/NAND
-    │   └── DFlipFlopModel.h/.cpp          # مدل رفتاری فلیپ‌فلاپ D (لبه‌محرک)
+    ├── core/                             # Core logic, independent of the UI
+    │   ├── PageSize.h/.cpp                # Standard page dimensions (A4, A3, etc.)
+    │   ├── Project.h/.cpp                 # Project/document data model
+    │   ├── ProjectManager.h/.cpp          # Project creation, loading, and management
+    │   ├── RecentProjectsManager.h/.cpp   # Recent projects management (QSettings)
+    │   ├── ComponentCatalog.h/.cpp        # Static component catalog (type, category, name)
+    │   ├── LogicTypes.h/.cpp              # High/Low/Undefined logic levels and global thresholds
+    │   ├── LogicGateModel.h/.cpp          # Behavioral models for AND/OR/NOT/XOR/NAND gates
+    │   └── DFlipFlopModel.h/.cpp          # Edge-triggered D Flip-Flop behavioral model
     │
     └── ui/
-        ├── AppController.h/.cpp           # هماهنگ‌کننده‌ی کل برنامه (گذار منو ↔ محیط طراحی)
-        ├── AppStyle.h/.cpp                 # استایل‌شیت QSS سراسری (پالت رنگی و ظاهر شیک برنامه)
+        ├── AppController.h/.cpp           # Main application coordinator (menu ↔ editor transitions)
+        ├── AppStyle.h/.cpp                 # Global QSS stylesheet and application color palette
         │
-        ├── startmenu/                     # بخش ۱: منوی آغازین
-        │   ├── StartMenuWindow.h/.cpp      # پنجره اصلی منوی آغازین
-        │   ├── NewProjectDialog.h/.cpp     # دیالوگ «پروژه جدید» + انتخاب ابعاد صفحه
-        │   └── RecentProjectsListWidget.h/.cpp  # نمایش لیست پروژه‌های اخیر
+        ├── startmenu/                     # Module 1: Start Menu
+        │   ├── StartMenuWindow.h/.cpp      # Main start menu window
+        │   ├── NewProjectDialog.h/.cpp     # New Project dialog and page size selection
+        │   └── RecentProjectsListWidget.h/.cpp  # Recent projects list widget
         │
-        ├── library/                       # بخش ۳: مدیریت کتابخانه قطعات
-        │   ├── ComponentSymbolPainter.h/.cpp    # رسم نماد شماتیک استاندارد هر نوع قطعه
-        │   ├── SchematicPreviewWidget.h/.cpp    # کادر پیش‌نمایش شماتیک قطعه‌ی انتخاب‌شده
-        │   ├── OverviewPanel.h/.cpp             # ناوبر کوچک بالای DEVICES (پیش‌نمایش کل بوم)
-        │   ├── ComponentLibraryPanel.h/.cpp     # DEVICES: حالت P/L + جستجو + درخت دسته‌بندی
-        │   └── ActiveComponentsPanel.h/.cpp     # لیست قطعات فعال برای دسترسی/قرارگیری سریع
+        ├── library/                       # Module 3: Component Library Management
+        │   ├── ComponentSymbolPainter.h/.cpp    # Standard schematic symbol rendering
+        │   ├── SchematicPreviewWidget.h/.cpp    # Selected component schematic preview
+        │   ├── OverviewPanel.h/.cpp             # Mini overview panel above DEVICES
+        │   ├── ComponentLibraryPanel.h/.cpp     # DEVICES panel: P/L modes, search, and category tree
+        │   └── ActiveComponentsPanel.h/.cpp     # Active components list for quick access and placement
         │
-        └── editor/                        # بخش ۲، ۴، ۵ و ۱۰: بوم، تعامل، سیم‌کشی، Undo/Redo
-            ├── DesignScene.h/.cpp          # شبکه/Snap/کادر بوم + رجیستری سیم‌ها + حذف امن
-            ├── DesignView.h/.cpp           # زوم، Pan، Placement، هاور پایه، کشیدن سیم، Delete
-            ├── PlaceholderComponentItem.h/.cpp  # نمونه‌ی قطعه: designator/value، چرخش، قرینه
-            ├── WireItem.h/.cpp                   # سیم با مسیریابی خودکار ۹۰ درجه
-            ├── JunctionDotItem.h/.cpp            # گره اتصال (Junction Dot)
-            ├── UndoManager.h/.cpp                # پشته‌ی Undo/Redo مبتنی بر Snapshot کامل JSON
-            ├── ComponentPropertiesDialog.h/.cpp # پنجره‌ی ویژگی‌ها (دبل‌کلیک روی قطعه)
-            ├── PropertiesPanel.h/.cpp           # پنل ویژگی‌های قطعه انتخاب‌شده (امتیازی)
-            └── MainEditorWindow.h/.cpp          # پنجره اصلی محیط طراحی (Toolbar + Docks + StatusBar)
+        └── editor/                        # Modules 2, 4, 5, and 10: Canvas, Interaction, Wiring, Undo/Redo
+            ├── DesignScene.h/.cpp          # Grid, snapping, canvas, wire registry, and safe deletion
+            ├── DesignView.h/.cpp           # Zoom, pan, placement, pin hover, wiring, and deletion
+            ├── PlaceholderComponentItem.h/.cpp  # Component instances: designator/value, rotation, mirroring
+            ├── WireItem.h/.cpp                   # Wire with automatic 90-degree routing
+            ├── JunctionDotItem.h/.cpp            # Electrical junction dot
+            ├── UndoManager.h/.cpp                # JSON snapshot-based Undo/Redo stack
+            ├── ComponentPropertiesDialog.h/.cpp # Component properties dialog (double-click)
+            ├── PropertiesPanel.h/.cpp           # Selected component properties panel
+            └── MainEditorWindow.h/.cpp          # Main editor window (Toolbar + Docks + StatusBar)
 ```
 
-بخش‌های بعدی (مثلاً `core/simulation` برای موتور شبیه‌سازی واقعی و
-محاسبه‌ی جریان/ولتاژ روی همین گراف سیم‌ها) به همین شکل به عنوان
-زیرپوشه‌های جدید اضافه خواهند شد.
+Future modules, such as `core/simulation` for an actual simulation engine and voltage/current calculations based on the existing wire graph, can be added as independent subdirectories following the same architecture.
 
-## فیچرهای پیاده‌سازی‌شده
+---
 
-### بخش ۱ - منوی آغازین
-- ✅ ایجاد پروژه جدید (New Project) با دیالوگ دریافت نام
-- ✅ باز کردن پروژه (Open Project) از طریق File Dialog
-- ✅ انتخاب ابعاد صفحه (A4/A3/A2/A1/A0 + حالت سفارشی) و جهت صفحه (عمودی/افقی)
-- ✅ لیست پروژه‌های اخیر با قابلیت باز کردن و حذف از لیست (ذخیره‌سازی پایدار)
+## Implemented Features
 
-### بخش ۲ - بوم اصلی و محیط طراحی
-- ✅ صفحه شطرنجی (Grid) با خطوط اصلی/فرعی، قابل تنظیم و واکنش‌پذیر به زوم
-- ✅ تراز خودکار روی شبکه (Snap to Grid) هنگام جابجایی قطعات، با امکان روشن/خاموش کردن
-- ✅ زوم با اسکرول موس (۱۰٪ تا ۸۰۰٪) با نقطه‌ی لنگر زیر نشانگر موس
-- ✅ جابجایی بوم (Panning) با دکمه‌ی وسط موس و دکمه‌های جهت‌دار در نوار ابزار
-- ✅ نمایش لحظه‌ای مختصات X/Y (بر حسب میلی‌متر) و نشانگر مبدأ مختصات روی بوم
-- ✅ **امتیازی:** نوار ابزار، پنل ویژگی‌ها (X/Y قابل‌ویرایش)، نوار وضعیت
-  (مختصات + درصد زوم)، ذخیره/بازیابی پروژه، میانبرهای صفحه‌کلید (Ctrl+N/O/S، Ctrl+/-، Ctrl+0)
+### Module 1 — Start Menu
 
-### بخش ۳ - مدیریت کتابخانه قطعات
-- ✅ دسته‌بندی ساختاریافته با Tree View (Analog, Digital, Power Sources, Converters, Connectors)،
-  هر دسته با رنگ اختصاصی خودش
-- ✅ جستجوی Real-time روی نام قطعه یا نام دسته، با پیام «No components found» در نبود نتیجه
-- ✅ پیش‌نمایش شماتیک: نماد مداری واقعی هر قطعه (زیگزاگ مقاومت، مثلث دیود، پیچه سلف، گیت‌های
-  دیجیتال و ...) در یک کادر رنگی با بج دسته‌بندی
-- ✅ لیست قطعات فعال: افزودن از کتابخانه با دابل‌کلیک یا دکمه‌ی «Add to Active List»، حذف با
-  کلیک‌راست، و کلیک روی هر آیتم قطعه را برای قرارگیری روی بوم «آماده» (Armed) می‌کند —
-  کلیک بعدی روی بوم آن را در محل دقیق (با اسنپ به شبکه) قرار می‌دهد؛ Esc برای لغو
-- ✅ نمادهای قطعات روی خود بوم نیز از همین کتابخانه گرفته می‌شوند، پس ظاهر کاملاً یکپارچه است
-- ✅ استایل‌شیت سراسری با پالت رنگی مدرن برای تمام برنامه (نوار ابزار/وضعیت تیره + آبی #4c6ef5)
-- تمام متن‌های دکمه‌ها و منوها به انگلیسی هستند (طبق درخواست)
+- ✅ Create new projects using a dialog that prompts for a project name.
+- ✅ Open existing projects through a native file dialog.
+- ✅ Select standard page sizes (A4, A3, A2, A1, A0) or define custom dimensions.
+- ✅ Select portrait or landscape page orientation.
+- ✅ Maintain a persistent recent projects list with options to open or remove entries.
 
-### بازطراحی ظاهری مطابق Proteus 8 Professional
-بر اساس اسکرین‌شات مرجع، ظاهر کلی برنامه بازسازی شد:
-- ✅ منوبار کامل با ۱۱ منو (File, Edit, View, Tool, Design, Graph, Debug, Library,
-  Template, System, Help) — فقط File و View و Help عملکرد واقعی دارند، بقیه اسکلت بصری‌اند
-- ✅ تب «Schematic Capture» بالای بوم (مثل تب برگه در Proteus)
-- ✅ نوار ابزار افقی با آیکون‌های شبه‌Proteus (از اموجی/یونیکد به‌جای فایل آیکون استفاده شد)
-  + کمبوباکس «Base Design»
-- ✅ نوار ابزار عمودی سمت چپ با ابزارهای ترسیم (Selector, Component, Junction, Wire Label,
-  Line, Box, Circle, Arc, Polygon, Terminal, Pin, Graph, Tape Measure...) — انحصاری مثل رادیو
-  باتن؛ فعلاً فقط Selector عملکرد واقعی (لغو حالت Placement) دارد
-- ✅ بوم با رنگ خاکی/کرم، گرید نقطه‌ای (به‌جای خطی)، کادر آبی دور صفحه و نشانگر لوزی‌شکل آبی
-  در مبدأ مختصات — دقیقاً مطابق ظاهر Proteus
-- ✅ پنل DEVICES با کادر Overview (پیش‌نمایش زنده‌ی کل بوم + نشانگر زاویه‌ی چرخش ۰°) و دو
-  دکمه‌ی حالت **P** (Pick - دسته‌بندی‌شده) و **L** (Library - فهرست تخت الفبایی)
-- ✅ نوار وضعیت با دکمه‌های Play/Pause/Stop شبیه‌سازی (غیرفعال تا پیاده‌سازی موتور شبیه‌سازی)،
-  «No Messages»، نام شیت «Root sheet 1» و مختصات لحظه‌ای (`+X    +Y  mm`)
-- ✅ تم روشن سراسری (خاکستری/کرم با هایلایت آبی) به‌جای تم تیره‌ی نسخه قبلی
+### Module 2 — Main Canvas and Design Environment
 
-### رفع باگ‌های گزارش‌شده
-- 🐛→✅ **گرید نمایش داده نمی‌شد:** نقاط گرید با شعاع ثابت در واحد صحنه رسم می‌شدند و
-  در نمای اولیه‌ی Fit-to-View (که برای جا دادن کل صفحه‌ی A4 معمولاً کمی زوم-اوت است)
-  عملاً به کمتر از نیم پیکسل می‌رسیدند و نامرئی می‌شدند. حالا با یک قلم کازمتیک
-  (Cosmetic Pen، عرض ثابت ۱.۸ پیکسل دستگاه) و `drawPoint` رسم می‌شوند، پس مستقل از
-  سطح زوم همیشه واضح دیده می‌شوند.
-- 🐛→✅ **رادیو باتن‌های Portrait/Landscape قابل تشخیص/کلیک نبودند:** این یک اثر جانبی
-  شناخته‌شده‌ی Qt است — وقتی روی کل برنامه یک QSS سراسری اعمال می‌شود، ظاهر پیش‌فرض
-  ایندیکیتور رادیو باتن/چک‌باکس ناپدید می‌شود مگر این‌که صریحاً استایل داده شود. حالا
-  `QRadioButton::indicator` و `QCheckBox::indicator` با حالت‌های عادی/هاور/تیک‌خورده
-  به‌طور صریح استایل گرفته‌اند.
+- ✅ Configurable grid with major and minor lines that dynamically respond to zoom levels.
+- ✅ Snap-to-Grid functionality when moving components, with an option to enable or disable snapping.
+- ✅ Mouse-wheel zooming from 10% to 800%, anchored to the cursor position.
+- ✅ Canvas panning using the middle mouse button or directional toolbar buttons.
+- ✅ Real-time X/Y coordinate display in millimeters, with a visible coordinate origin marker.
+- ✅ **Bonus Features:**
+  - Toolbar
+  - Editable component properties panel (X/Y coordinates)
+  - Status bar displaying coordinates and zoom percentage
+  - Project saving and restoration
+  - Keyboard shortcuts:
+    - `Ctrl+N`: New Project
+    - `Ctrl+O`: Open Project
+    - `Ctrl+S`: Save Project
+    - `Ctrl+-`: Zoom Out
+    - `Ctrl+0`: Reset Zoom
 
-### منوی آغازین: طراحی غنی‌تر
-- ✅ ردیف نمادهای واقعی شماتیک (مقاومت، خازن، دیود، ترانزیستور، گیت AND، منبع AC) از
-  همان کتابخانه‌ی قطعات، به‌عنوان تزئین بصری
-- ✅ فهرست ویژگی‌های برنامه با علامت تیک (✓ Schematic capture، ✓ Grid/Snap/Zoom/Pan، ...)
-- ✅ برچسب نسخه در پایین صفحه (`ProteusClone v0.1`)
+### Module 3 — Component Library Management
 
-### بخش ۴ - ویرایش و تعامل با قطعات
-- ✅ قرار دادن قطعه: کلیک روی بوم پس از انتخاب از لیست فعال، نمونه‌ی جدید در همان
-  مختصات ایجاد می‌شود (حالت Placement تا لغو صریح با Esc/Selector فعال می‌ماند تا چند
-  نمونه پشت‌سرهم قابل قرارگیری باشند)
-- ✅ انتخاب تکی (کلیک) و چندگانه (کشیدن مستطیل دور چند قطعه) — هر دو built-in در
-  QGraphicsView؛ قطعه‌ی انتخاب‌شده با حاشیه‌ی نارنجی مشخص می‌شود
-- ✅ کشش و رها کردن با تراز خودکار روی گرید (از بخش ۲/۳، همچنان فعال)
-- ✅ چرخش ۹۰/۱۸۰/۲۷۰ درجه (ساعتگرد و پادساعتگرد) — از طریق نوار ابزار، منوی راست‌کلیک
-  یا مستقیماً روی متد `rotateStep()`؛ با یک `QTransform` واحد اعمال می‌شود، پس مختصات
-  پایه‌ها (`scenePinPositions()`) همیشه صحیح و آماده‌ی بخش سیم‌کشی بعدی هستند
-- ✅ قرینه‌سازی افقی/عمودی (Mirror) با همان مکانیزم QTransform
-- ✅ حذف قطعه با کلید Delete یا از منوی راست‌کلیک
-- ✅ پنجره‌ی ویژگی‌ها (`ComponentPropertiesDialog`) با دبل‌کلیک روی قطعه باز می‌شود؛
-  همیشه فیلد Designator (مثل R1) دارد و فیلد Value فقط برای قطعاتی که مقدار فنی
-  معنادار دارند نمایش داده می‌شود (Resistance برای مقاومت، Voltage برای منبع تغذیه،
-  Model برای دیود/ترانزیستور، و غیره؛ زمین/کانکتور/گیت‌ها فیلد Value ندارند)
-- ✅ نوار ابزار عملیات قطعه (چرخش×۲، قرینه×۲، حذف، ویژگی‌ها) فقط وقتی چیزی انتخاب
-  شده فعال می‌شود
-- ✅ پنل Properties کناری (بخش ۲) هم Designator و Value را نمایش می‌دهد و بعد از
-  بستن پنجره‌ی ویژگی‌ها به‌روزرسانی می‌شود؛ شمارنده‌ی برچسب‌ها (R1، R2، ...) با باز
-  کردن/ساختن پروژه‌ی جدید در همان اجرای برنامه ریست می‌شود
+- ✅ Structured component categories using a Tree View:
+  - Analog
+  - Digital
+  - Power Sources
+  - Converters
+  - Connectors
+- Each category has its own dedicated color.
+- ✅ Real-time search by component name or category, with a `No components found` message when no results are available.
+- ✅ Schematic preview displaying actual circuit symbols, including:
+  - Zigzag resistor symbols
+  - Diode symbols
+  - Inductor coils
+  - Digital logic gates
+- The preview is displayed inside a colored panel with a category badge.
+- ✅ Active Components List:
+  - Add components through double-clicking or the `Add to Active List` button.
+  - Remove components using the right-click context menu.
+  - Select an active component to arm it for placement.
+  - Click on the canvas to place the component at the exact location, with grid snapping applied.
+  - Press `Esc` to cancel placement.
+- ✅ Component symbols displayed on the canvas are generated from the same component library, ensuring visual consistency.
+- ✅ Global application stylesheet with a modern color palette, including a dark toolbar/status bar and blue accent color (`#4c6ef5`).
+- All button and menu labels are displayed in English.
 
-### بخش ۵ - سیستم سیم‌کشی و اتصالات
+---
 
-> 🐛→✅ **دو رفع باگ اضافه‌شده پس از بازخورد:**
-> ۱) گیت‌های AND/OR/NAND/XOR قبلاً نمادشان دو خط ورودی جدا نشان می‌داد ولی
-> فقط **یک** پایه‌ی ورودی واقعی/قابل‌اتصال داشتند. حالا `localPinPoints()`
-> برای گیت‌ها N پایه‌ی ورودی واقعی (به تعداد `gateModel()->inputCount()`)
-> + یک پایه‌ی خروجی برمی‌گرداند، و نماد گرافیکی هم دقیقاً هماهنگ با همین
-> چیدمان رسم می‌شود (`ComponentSymbolPainter::paint` پارامتر `inputCount`
-> گرفت). پایه‌ی خروجی همیشه اندیس ۰ ثابت است تا تغییر تعداد ورودی از
-> پنجره‌ی ویژگی‌ها، سیم‌های موجود را از هم نپاشد.
-> ۲) حین کشیدن سیم، حالا می‌توان چند بار روی فضای خالی کلیک کرد تا
-> نقاط خم ۹۰ درجه‌ی دستی (Waypoint) پشت‌سرهم ثبت شوند (`WireItem::addWaypoint`)؛
-> Esc فقط آخرین Waypoint را حذف می‌کند نه کل سیم را (`removeLastWaypoint`).
-> این Waypointها هم در ذخیره/Undo-Redo سریالایز می‌شوند.
+## UI Redesign — Inspired by Proteus 8 Professional
 
-- ✅ **تشخیص خودکار پایه‌ها:** با نزدیک شدن موس به هر پایه (در حالت Selector، بدون
-  نیاز به «ابزار سیم‌کشی» جداگانه)، آن پایه بزرگ‌تر و نارنجی‌رنگ هایلایت می‌شود
-- ✅ **سیم‌کشی هوشمند ۹۰ درجه:** کلیک روی یک پایه‌ی هایلایت‌شده سیم‌کشی را شروع
-  می‌کند؛ یک پیش‌نمایش خط‌چین دنبال موس می‌آید. کلیک بعدی روی پایه‌ی دیگری اتصال
-  را نهایی می‌کند. مسیر همیشه به‌صورت خودکار L شکل (افقی-سپس-عمودی، کوتاه‌ترین
-  مسیر منهتنی) محاسبه می‌شود؛ Esc یا راست‌کلیک سیم‌کشی را لغو می‌کند
-- ✅ **گره اتصال (Junction Dot):** اگر سیم‌کشی جدید دقیقاً روی مسیر یک سیم موجود
-  تمام شود (نه روی یک پایه)، یک دایره‌ی توپر سبزرنگ در همان نقطه ساخته می‌شود که
-  اتصال الکتریکی صریح آن دو سیم را نشان می‌دهد؛ عبور ساده‌ی دو سیم از روی هم
-  (بدون کلیک دقیق روی تقاطع) هیچ گرهی ایجاد نمی‌کند
-- ✅ **جابجایی پویا:** با درگ کردن قطعه یا چرخش/قرینه‌سازی آن، تمام سیم‌های متصل
-  به پایه‌هایش خودکار مسیر خود را (با حفظ زوایای ۹۰ درجه) دوباره محاسبه می‌کنند —
-  پیاده‌سازی از طریق نگاشت «قطعه → سیم‌های متصل» در `DesignScene` و اطلاع‌رسانی
-  خودکار هنگام `itemChange`/چرخش/قرینه
-- ✅ **حذف سیم:** هر سیم به‌تنهایی قابل انتخاب (کلیک) و حذف (Delete/راست‌کلیک) است؛
-  حذف یک قطعه هم به‌صورت خودکار همه‌ی سیم‌های متصل به آن را پاک می‌کند
-- ⚠️ **محدودیت شناخته‌شده:** نقطه‌ی گره اتصال، پس از ساخته شدن، ثابت (Fixed) است؛
-  اگر سیمِ میزبانِ آن گره بعداً (به خاطر جابجایی قطعه‌ی متصل به آن) مسیرش عوض شود،
-  موقعیت گره به‌صورت پویا دنبال نمی‌شود. حذف امن (بدون Double-Delete) قطعه+سیم
-  هم‌زمان با یک الگوریتم دوفازی در `DesignScene::deleteItems` تضمین شده است.
+The overall application interface was redesigned based on a Proteus 8 Professional reference screenshot.
 
-### بخش ۶ - کتابخانه قطعات (پایه)
-این بخش دو تکه‌ی مجزا دارد: (۱) گسترش کامل کتابخانه‌ی بصری با همه‌ی قطعات
-خواسته‌شده، و (۲) لایه‌ی **مدل رفتاری** (Core) برای گیت‌های منطقی و
-فلیپ‌فلاپ — پایه‌ای که یک موتور شبیه‌سازی واقعی (بخش بعدی) روی آن ساخته
-خواهد شد.
+- ✅ Complete menu bar with 11 menus:
+  - File
+  - Edit
+  - View
+  - Tool
+  - Design
+  - Graph
+  - Debug
+  - Library
+  - Template
+  - System
+  - Help
 
-- ✅ **منابع اصلی:** Ground، DC Voltage Source، Battery، Clock Generator (Pulse) —
-  همگی با نماد شماتیک اختصاصی (پالس ژنراتور: دایره + موج مربعی)
-- ✅ **قطعات غیرفعال:** Resistor، Capacitor (از قبل موجود بودند)
-- ✅ **قطعات تعاملی و خروجی ساده:** Switch، Push Button، LED (با مقدار «Color»)،
-  7-Segment Display — همه در دسته‌ی رنگی جدید «Interactive & Output»
-- ✅ **گیت‌های منطقی:** AND، OR، NOT، XOR، NAND و D Flip-Flop — همه با نماد
-  شماتیک صحیح (XOR = OR با خط منحنی اضافه، NAND = AND با حباب خروجی)
-- ✅ **مدل رفتاری واقعی (`Core::LogicGateModel`):** برای هر گیت، تعداد ورودی
-  (قابل تغییر، تعمیم N-ورودی برای AND/OR/NAND/XOR) و تأخیر انتشار
-  (Propagation Delay) از پنجره‌ی ویژگی‌ها (دبل‌کلیک) قابل تنظیم است
-- ✅ **قوانین Undefined دقیقاً طبق سند:** یک کلاس مشترک (`Core::LogicReference`)
-  آستانه‌های ولتاژ High/Low را سراسری نگه می‌دارد؛ هر ورودی در بازه‌ی میانی
-  (Undefined) باعث Undefined شدن کل خروجی گیت می‌شود و پیام هشدار استاندارد
-  پروژه («Floating input detected.») صادر می‌شود
-- ✅ **فلیپ‌فلاپ D (`Core::DFlipFlopModel`):** فقط در لبه‌ی بالارونده‌ی کلاک
-  (گذار Low→High) مقدار D را در Q ذخیره می‌کند؛ کاملاً مستقل از نرخ فراخوانی
-  (Frame Rate) چون فقط سطح قبلی/جدید کلاک را مقایسه می‌کند، نه فاصله‌ی زمانی
-- ⚠️ **مرز دامنه‌ی این بخش:** این مدل‌ها «رفتار خالص» (توابع/کلاس‌های مستقل از
-  UI) هستند و هنوز به گراف سیم‌های واقعی وصل نشده‌اند؛ یعنی فعلاً واقعاً
-  ولتاژ زنده از سیم‌ها نمی‌خوانند و LED/سون‌سگمنت روشن نمی‌شوند. اتصال این
-  مدل‌ها به گراف سیم‌کشی (بخش ۵) و ساخت حلقه‌ی شبیه‌سازی زمان‌گسسته، کاری
-  اساساً جداگانه است که در یک بخش «موتور شبیه‌سازی» مستقل باید انجام شود.
-- ⚠️ **محدودیت مدل دوپایه:** معماری فعلی قطعات فقط دو پایه (چپ/راست) را
-  پشتیبانی می‌کند. سون‌سگمنت واقعی به ۸ پایه‌ی مجزا نیاز دارد که نیازمند
-  گسترش معماری چندپایه در یک بخش جداگانه است؛ فعلاً فقط نماد گرافیکی صحیح
-  دارد و دو پایه‌ی نمادین (نه واقعی) به آن اضافه شده است.
+  Only File, View, and Help currently have functional implementations. The remaining menus are visual placeholders.
 
-### بخش ۱۰ - مدیریت فایل و قابلیت‌ها
-- ✅ **ذخیره/بازنشانی واقعی:** برخلاف بخش‌های قبلی که فقط متادیتای پروژه
-  (نام/ابعاد صفحه) ذخیره می‌شد، حالا `MainEditorWindow::serializeSchematic()`
-  کل بوم (همه‌ی قطعات با designator/value/موقعیت/چرخش/قرینه/تنظیمات گیت +
-  همه‌ی سیم‌ها با پایه‌ها و گره‌های اتصال) را به JSON تبدیل می‌کند و در
-  فایل `.pproj` ذخیره می‌شود؛ `applySchematic()` عکس همین عملیات را برای
-  بازسازی کامل هنگام باز کردن پروژه انجام می‌دهد
-- ✅ **Ctrl+S / دکمه‌ی Save:** اگر پروژه قبلاً ذخیره شده، بی‌صدا بازنویسی
-  می‌شود؛ در غیر این صورت پنجره‌ی انتخاب نام باز می‌شود (تأیید Overwrite
-  برای نام تکراری را خودِ دیالوگ سیستم‌عامل نمایش می‌دهد)
-- ✅ **امتیازی - Save As:** ذخیره در آدرس دلخواه، همیشه با نمایش پنجره‌ی
-  انتخاب مسیر (`Ctrl+Shift+S`)
-- ✅ **سیستم Undo/Redo واقعی:** پیاده‌سازی با ساده‌ترین و مطمئن‌ترین روش —
-  پیش از هر تغییر ساختاری (قرار دادن قطعه، حذف، چرخش، قرینه، ویرایش
-  ویژگی‌ها، سیم‌کشی، جابجایی با موس) یک Snapshot کامل JSON در پشته‌ی
-  `UndoManager` ذخیره می‌شود؛ سقف تاریخچه ۵۰ مرحله (طبق سند: «تعداد زیاد»
-  ولی محدود برای کنترل حافظه). `Ctrl+Z` / `Ctrl+Shift+Z`، هم در نوار ابزار
-  و هم در منوی Edit، همیشه هماهنگ فعال/غیرفعال می‌شوند
-- 🐛→✅ **باگ بحرانی که حین پیاده‌سازی پیدا و رفع شد:** چون Undo/Redo کل
-  صحنه را پاک و بازسازی می‌کند، پنل Properties و وضعیت هاور/سیم‌کشی در
-  `DesignView` می‌توانستند به آیتم‌های ازبین‌رفته اشاره کنند (Dangling
-  Pointer → کرش تضمینی). به همین دلیل `PropertiesPanel::clearSelection()`
-  و `DesignView::resetInteractionState()` اضافه شد و بلافاصله بعد از هر
-  پاک‌سازی کامل صحنه فراخوانی می‌شود
-- ✅ **خروجی تصویر (Export):** بوم طراحی (شامل رنگ خاکی، گرید و کادر آبی،
-  دقیقاً همان‌طور که دیده می‌شود) با `QGraphicsScene::render` روی یک
-  `QImage` رسم و به‌صورت PNG یا JPG ذخیره می‌شود
-- ⚠️ **خارج از دامنه‌ی این بخش (امتیازی):** «ذخیره‌ی وضعیت اجرا» (Run
-  State) چون هنوز موتور شبیه‌سازی زنده‌ای که واقعاً وضعیت اجرا داشته
-  باشد ساخته نشده (نگاه کنید به محدودیت‌های بخش ۶)
+- ✅ `Schematic Capture` tab positioned above the canvas, similar to the document tabs in Proteus.
+- ✅ Horizontal toolbar featuring Proteus-inspired icons. Unicode characters and emojis are currently used instead of dedicated icon assets.
+- Includes a `Base Design` combo box.
+- ✅ Vertical toolbar on the left with drawing and editing tools:
+  - Selector
+  - Component
+  - Junction
+  - Wire Label
+  - Line
+  - Box
+  - Circle
+  - Arc
+  - Polygon
+  - Terminal
+  - Pin
+  - Graph
+  - Tape Measure
 
-## نحوه‌ی ساخت (Build)
+  Tools use exclusive radio-button behavior. Currently, only the Selector tool has a functional implementation, allowing users to cancel component placement mode.
 
-نیازمندی‌ها: CMake 3.16+، کامپایلر C++17، Qt5 یا Qt6 (ماژول Widgets)
+- ✅ Canvas redesigned with:
+  - Warm beige background
+  - Dotted grid instead of continuous grid lines
+  - Blue page border
+  - Blue diamond-shaped coordinate origin marker
+
+- ✅ DEVICES panel featuring:
+  - Overview panel with a live canvas preview and a 0° rotation indicator.
+  - **P Mode (Pick):** Categorized component list.
+  - **L Mode (Library):** Flat alphabetical component list.
+
+- ✅ Status bar featuring:
+  - Play/Pause/Stop simulation controls (disabled until the simulation engine is implemented).
+  - `No Messages` indicator.
+  - Sheet name (`Root sheet 1`).
+  - Real-time coordinates (`+X +Y mm`).
+
+- ✅ Global light theme with a gray/beige color scheme and blue highlights, replacing the previous dark theme.
+
+---
+
+## Reported Bug Fixes
+
+### Grid Visibility Issue
+
+- 🐛→✅ The grid was previously invisible because grid points were rendered with a fixed radius in scene coordinates.
+
+  During the initial Fit-to-View operation, which typically zooms out to display the entire A4 page, the points became smaller than half a device pixel and effectively disappeared.
+
+  This was fixed by using a cosmetic pen with a constant width of 1.8 device pixels and rendering points through `drawPoint()`.
+
+  As a result, grid points remain clearly visible regardless of the zoom level.
+
+### Portrait/Landscape Radio Button Visibility
+
+- 🐛→✅ Portrait and Landscape radio buttons were previously difficult to identify and interact with.
+
+  This was caused by a known Qt behavior: applying a global QSS stylesheet can remove the default appearance of radio button and checkbox indicators unless they are explicitly styled.
+
+  The following indicators now have explicit styling for normal, hover, and checked states:
+
+  - `QRadioButton::indicator`
+  - `QCheckBox::indicator`
+
+---
+
+## Enhanced Start Menu
+
+The start menu was visually enhanced with additional elements:
+
+- ✅ A row of actual schematic symbols from the component library, including resistors, capacitors, diodes, transistors, AND gates, and AC sources.
+- ✅ A feature list highlighting implemented application capabilities:
+  - Schematic Capture
+  - Grid / Snap / Zoom / Pan
+  - Component Library
+  - Component Editing
+- ✅ Application version displayed at the bottom of the window:
+
+  `ProteusClone v0.1`
+
+---
+
+## Module 4 — Component Editing and Interaction
+
+- ✅ **Component Placement:** Clicking on the canvas after selecting an item from the Active Components List creates a new component instance at the selected coordinates.
+
+  Placement mode remains active until explicitly canceled using `Esc` or the Selector tool, allowing multiple instances of the same component to be placed consecutively.
+
+- ✅ **Single and Multiple Selection:**
+  - Single selection by clicking.
+  - Multiple selection by dragging a selection rectangle around components.
+
+  Both behaviors are provided by the built-in `QGraphicsView` selection system. Selected components are highlighted with an orange outline.
+
+- ✅ **Drag and Drop:** Components can be moved across the canvas with automatic grid snapping.
+
+- ✅ **90°, 180°, and 270° Rotation:**
+
+  Components can be rotated clockwise or counterclockwise through:
+  - Toolbar actions
+  - Right-click context menu
+  - Direct invocation of `rotateStep()`
+
+  Rotation is implemented using a unified `QTransform`, ensuring that pin coordinates returned by `scenePinPositions()` remain accurate and ready for the wiring system.
+
+- ✅ **Horizontal and Vertical Mirroring:** Implemented using the same `QTransform` mechanism.
+
+- ✅ **Component Deletion:** Components can be deleted using the `Delete` key or the right-click context menu.
+
+- ✅ **Component Properties Dialog:**
+
+  Double-clicking a component opens `ComponentPropertiesDialog`.
+
+  The dialog always includes a Designator field (e.g., `R1`). The Value field is displayed only for components with meaningful technical values.
+
+  Examples include:
+  - Resistance for resistors
+  - Voltage for power sources
+  - Model for diodes and transistors
+
+  Ground symbols, connectors, and logic gates do not currently have a Value field.
+
+- ✅ **Component Operations Toolbar:**
+
+  The component toolbar includes:
+  - Rotate clockwise
+  - Rotate counterclockwise
+  - Horizontal mirror
+  - Vertical mirror
+  - Delete
+  - Properties
+
+  These actions are enabled only when a component is selected.
+
+- ✅ **Properties Panel:**
+
+  The side Properties panel displays the selected component's Designator and Value.
+
+  It is automatically updated after the properties dialog is closed.
+
+  Component designator counters (R1, R2, etc.) are reset when a new project is created or opened within the same application session.
+
+---
+
+## Module 5 — Wiring and Electrical Connections
+
+### Additional Bug Fixes
+
+Two important issues were fixed following user feedback:
+
+**1. Multiple Logic Gate Input Pins**
+
+Previously, AND, OR, NAND, and XOR gates displayed two separate input lines in their schematic symbols but exposed only one actual connectable input pin.
+
+This has been corrected.
+
+- `localPinPoints()` now returns the actual number of input pins based on `gateModel()->inputCount()`.
+- One output pin is also provided.
+- The graphical symbol is rendered consistently with the actual pin layout through `ComponentSymbolPainter::paint`, which now accepts the `inputCount` parameter.
+- The output pin always retains index 0, preventing existing wires from becoming disconnected when the number of inputs is changed through the properties dialog.
+
+**2. Manual Wire Waypoints**
+
+Users can now click multiple times on empty canvas areas while drawing a wire to define consecutive manual 90-degree routing points.
+
+- `WireItem::addWaypoint()` registers new waypoints.
+- Pressing `Esc` removes only the most recently added waypoint instead of canceling the entire wire.
+- `removeLastWaypoint()` handles this behavior.
+- Waypoints are also serialized and restored through project saving and Undo/Redo operations.
+
+### Wiring Features
+
+- ✅ **Automatic Pin Detection:**
+
+  When the cursor approaches a component pin in Selector mode, the pin is highlighted in orange and visually enlarged.
+
+  No separate wiring tool is required.
+
+- ✅ **Smart 90-Degree Wiring:**
+
+  Clicking a highlighted pin starts the wiring process.
+
+  A dashed preview line follows the cursor, and clicking another pin completes the connection.
+
+  The routing algorithm automatically calculates an L-shaped path using horizontal-then-vertical Manhattan routing.
+
+  Pressing `Esc` or right-clicking cancels the wiring operation.
+
+- ✅ **Junction Dots:**
+
+  When a new wire terminates exactly on the path of an existing wire, rather than on a component pin, a solid green junction dot is created.
+
+  This explicitly represents an electrical connection between the two wires.
+
+  Simply crossing two wires without clicking precisely at their intersection does not create a junction.
+
+- ✅ **Dynamic Wire Routing:**
+
+  When a component is moved, rotated, or mirrored, all wires connected to its pins automatically recalculate their routes while preserving 90-degree angles.
+
+  This is implemented through a component-to-connected-wires mapping in `DesignScene`, with automatic notifications during `itemChange`, rotation, and mirroring operations.
+
+- ✅ **Wire Deletion:**
+
+  Individual wires can be selected by clicking and deleted using the `Delete` key or right-click context menu.
+
+  Deleting a component automatically removes all wires connected to it.
+
+- ⚠️ **Known Limitation — Junction Positioning:**
+
+  Junction dots are initially fixed at their creation positions.
+
+  If the host wire changes its route later due to movement of a connected component, the junction does not automatically follow the new route.
+
+  Safe deletion of components and their connected wires without double-deletion is ensured through a two-phase algorithm in `DesignScene::deleteItems()`.
+
+---
+
+## Module 6 — Component Library Foundation
+
+This module consists of two separate parts:
+
+1. Expanding the visual component library with the required components.
+2. Implementing behavioral models in the Core layer for logic gates and D Flip-Flops.
+
+These behavioral models provide the foundation for a future full simulation engine.
+
+### Component Categories
+
+- ✅ **Power Sources:**
+  - Ground
+  - DC Voltage Source
+  - Battery
+  - Clock Generator (Pulse)
+
+  Each component has a dedicated schematic symbol. The pulse generator uses a circular symbol with a square-wave representation.
+
+- ✅ **Passive Components:**
+  - Resistor
+  - Capacitor
+
+- ✅ **Interactive and Output Components:**
+  - Switch
+  - Push Button
+  - LED (with a Color property)
+  - 7-Segment Display
+
+  These components are organized under a new category named `Interactive & Output`.
+
+- ✅ **Logic Gates and Sequential Components:**
+  - AND
+  - OR
+  - NOT
+  - XOR
+  - NAND
+  - D Flip-Flop
+
+  All components use appropriate schematic symbols.
+
+  For example:
+  - XOR is represented as an OR gate with an additional curved input line.
+  - NAND is represented as an AND gate with an inversion bubble at its output.
+
+### Behavioral Models
+
+- ✅ **Logic Gate Behavioral Model (`Core::LogicGateModel`):**
+
+  Each logic gate supports configurable input counts and propagation delays.
+
+  The input count can be configured through the properties dialog, allowing N-input implementations of AND, OR, NAND, and XOR gates.
+
+- ✅ **Undefined Logic Level Handling:**
+
+  A shared class named `Core::LogicReference` maintains global High/Low voltage thresholds.
+
+  Inputs falling within the intermediate Undefined voltage range cause the entire gate output to become Undefined.
+
+  The standard project warning is generated:
+
+  `Floating input detected.`
+
+- ✅ **D Flip-Flop Behavioral Model (`Core::DFlipFlopModel`):**
+
+  The D Flip-Flop captures the value of D at Q only on the rising edge of the clock (Low → High transition).
+
+  Its behavior is independent of the frame rate because it compares the previous and current clock levels rather than relying on elapsed time.
+
+### Current Simulation Limitations
+
+- ⚠️ **Behavioral Models Are Not Yet Connected to the Wire Graph:**
+
+  These models are currently pure behavioral classes independent of the UI.
+
+  They are not yet connected to the actual wiring graph.
+
+  Consequently:
+  - They do not read live voltage values from wires.
+  - LEDs do not illuminate based on circuit simulation.
+  - 7-Segment Displays do not yet display simulated output.
+
+  Connecting the behavioral models to the wiring graph and implementing a discrete-time simulation loop requires a separate simulation engine module.
+
+- ⚠️ **Two-Pin Component Architecture:**
+
+  The current component architecture supports only two pins (left and right).
+
+  A real 7-Segment Display requires eight independent pins.
+
+  Supporting this component correctly requires extending the architecture to support multi-pin components.
+
+  At present, the 7-Segment Display has a visually correct schematic symbol but only two symbolic pins rather than a fully functional eight-pin implementation.
+
+---
+
+## Module 10 — File Management and Application Features
+
+- ✅ **Full Project Serialization and Restoration:**
+
+  Unlike earlier implementations that stored only project metadata (name and page dimensions), the current implementation serializes the entire canvas.
+
+  `MainEditorWindow::serializeSchematic()` converts the following data into JSON:
+
+  - All components, including:
+    - Designator
+    - Value
+    - Position
+    - Rotation
+    - Mirroring
+    - Logic gate configuration
+  - All wires, including:
+    - Connected pins
+    - Junctions
+
+  The serialized data is stored in a `.pproj` project file.
+
+  `applySchematic()` performs the reverse operation and reconstructs the complete design when the project is reopened.
+
+- ✅ **Save Functionality:**
+
+  Pressing `Ctrl+S` or clicking Save overwrites the existing project file when the project has already been saved.
+
+  If the project has not been saved before, a file selection dialog is displayed.
+
+  The operating system handles overwrite confirmation for duplicate filenames.
+
+- ✅ **Bonus Feature — Save As:**
+
+  Projects can be saved to a custom location using the Save As dialog.
+
+  Keyboard shortcut: `Ctrl+Shift+S`.
+
+- ✅ **Full Undo/Redo System:**
+
+  Implemented using a JSON snapshot-based approach.
+
+  Before every structural modification, a complete JSON snapshot is stored in the `UndoManager` stack.
+
+  Supported operations include:
+  - Component placement
+  - Component deletion
+  - Rotation
+  - Mirroring
+  - Property editing
+  - Wiring
+  - Mouse-based component movement
+
+  The history is limited to 50 steps to balance usability and memory consumption.
+
+  Keyboard shortcuts:
+  - `Ctrl+Z`: Undo
+  - `Ctrl+Shift+Z`: Redo
+
+  Undo/Redo availability is synchronized between the toolbar and Edit menu.
+
+- 🐛→✅ **Critical Undo/Redo Pointer Bug Fixed:**
+
+  Since Undo/Redo clears and reconstructs the entire scene, the Properties panel and interaction states in `DesignView` could retain pointers to deleted scene items.
+
+  This resulted in dangling pointers and potential crashes.
+
+  The issue was resolved by introducing:
+
+  - `PropertiesPanel::clearSelection()`
+  - `DesignView::resetInteractionState()`
+
+  Both methods are called immediately after a complete scene reset.
+
+- ✅ **Image Export:**
+
+  The design canvas can be exported as PNG or JPG.
+
+  The exported image includes the complete visual appearance of the canvas, including:
+  - Beige background
+  - Grid
+  - Blue page border
+
+  Rendering is performed using `QGraphicsScene::render()` onto a `QImage`.
+
+- ⚠️ **Run State Persistence — Not Yet Implemented:**
+
+  Saving and restoring the simulation runtime state is outside the scope of the current implementation because a live simulation engine has not yet been developed.
+
+  See the simulation limitations described in Module 6.
+
+---
+
+## Build Instructions
+
+### Requirements
+
+- CMake 3.16 or later
+- A C++17-compatible compiler
+- Qt 5 or Qt 6 (Widgets module)
+
+### Build
 
 ```bash
-mkdir build && cd build
+mkdir build
+cd build
+
 cmake ..
 cmake --build .
 ```
 
-سپس فایل اجرایی `ProteusClone` تولید می‌شود.
+After a successful build, the `ProteusClone` executable will be generated.
 
-## فرمت ذخیره‌سازی فایل پروژه (.pproj)
+---
 
-فایل `.pproj` یک JSON با دو بخش اصلی است: متادیتای پروژه (نام، ابعاد
-صفحه، تاریخ ایجاد) در سطح ریشه، و کلید `"schematic"` که حاوی کل محتوای
-بوم است:
+## Project File Format (`.pproj`)
+
+The `.pproj` file uses JSON as its underlying data format.
+
+It consists of two main sections:
+
+1. **Project Metadata:** Stored at the root level, including project name, page size, and creation date.
+2. **Schematic:** Contains the complete canvas data.
+
+### Example Structure
 
 ```json
 {
-  "name": "...", "pageSizeType": 0, "createdAt": "...",
+  "name": "...",
+  "pageSizeType": 0,
+  "createdAt": "...",
   "schematic": {
     "components": [
-      { "id": "resistor", "designator": "R1", "value": "220R",
-        "x": 120.0, "y": 80.0, "rotation": 90.0,
-        "mirrorH": false, "mirrorV": false }
+      {
+        "id": "resistor",
+        "designator": "R1",
+        "value": "220R",
+        "x": 120.0,
+        "y": 80.0,
+        "rotation": 90.0,
+        "mirrorH": false,
+        "mirrorV": false
+      }
     ],
     "wires": [
-      { "startComponentIndex": 0, "startPin": 1,
-        "endComponentIndex": -1, "endX": 200.0, "endY": 80.0,
-        "endJunctionWireIndex": 0 }
+      {
+        "startComponentIndex": 0,
+        "startPin": 1,
+        "endComponentIndex": -1,
+        "endX": 200.0,
+        "endY": 80.0,
+        "endJunctionWireIndex": 0
+      }
     ]
   }
 }
 ```
 
-لایه‌ی `Core::Project` این بلوک `schematic` را صرفاً به‌عنوان یک
-`QJsonObject` نامعین نگه می‌دارد (بدون وابستگی به Qt Widgets)؛ تولید و
-تفسیر ساختار داخلی آن بر عهده‌ی `MainEditorWindow` (لایه‌ی UI) است.
+The `Core::Project` layer stores the `schematic` block as an opaque `QJsonObject`, without introducing a dependency on Qt Widgets.
 
-## رفع باگ‌های اخیر (بازخورد کاربر)
+The generation and interpretation of its internal structure are handled by `MainEditorWindow`, which belongs to the UI layer.
 
-- 🐛→✅ **خطوط اضافه در نماد گیت‌ها:** موقع اضافه کردن رسم پویای خطوط
-  ورودی (متناسب با تعداد ورودی واقعی)، دو خط قدیمی هاردکدشده فراموش
-  شده بود پاک شود؛ در نتیجه NOT سه‌خطی (باید یک‌خطی باشد) و بقیه‌ی
-  گیت‌ها چهارخطی (باید دوخطی/Nخطی باشند) دیده می‌شدند. حذف شد.
-- 🐛→✅ **گره اتصال (Junction) با جابجایی سیم میزبان به‌روز نمی‌شد:**
-  حالا هر سرِ Junction موقعیت نسبی‌اش (اندیس پاره‌خط + کسر طول) روی
-  مسیر سیم میزبان را نگه می‌دارد. با تغییر مسیر میزبان (چرخش/جابجایی
-  قطعه‌ی متصل به آن)، `DesignScene::notifyWireRouteChanged` همه‌ی
-  سیم‌های وابسته (و خودِ نقطه‌ی گرافیکی گره) را با مسیر جدید هماهنگ
-  می‌کند؛ یک محافظ عمق هم برای وابستگی دایره‌ای احتمالی اضافه شد.
-- 🐛→✅ **لیست Active Components بعد از باز کردن پروژه خالی می‌شد:**
-  `ActiveComponentsPanel::componentIds()`/`setComponentIds()` اضافه و
-  به سریالایز/بارگذاری پروژه وصل شد.
-- 🐛→✅ **پنل Overview خیلی کوچک بود:** ارتفاع ثابت (۱۱۰px) حذف و
-  Size Policy آن Expanding شد؛ حالا با stretch factor، فضای واقعی
-  ناحیه‌ی خودش را پر می‌کند.
-- 🐛→✅ **زوم اولیه و دکمه‌های Zoom In/Out:** علت اصلی، فعال بودن دائمی
-  `AnchorUnderMouse` بود؛ کلیک روی دکمه‌های نوار ابزار (که موس روی
-  خودِ بوم نیست) باعث می‌شد محتوا بر اساس موقعیت نامعتبر موس جابه‌جا
-  شود و به‌نظر برسد دکمه‌ها کار نمی‌کنند. الان پیش‌فرض `AnchorViewCenter`
-  است و فقط حین اسکرول موس موقتاً `AnchorUnderMouse` می‌شود. زوم اولیه
-  هم با متد جدید `DesignView::setZoomPercent(70.0)` ثابت و قابل‌پیش‌بینی شد.
+---
 
+## Recent Bug Fixes — User Feedback
 
+The following issues were identified and fixed during development based on user feedback.
+
+### 1. Extra Lines in Logic Gate Symbols
+
+- 🐛→✅ When dynamic input line rendering was introduced to match the actual number of gate inputs, two previously hardcoded lines were accidentally left in place.
+
+  As a result:
+  - NOT gates displayed three lines instead of one.
+  - Other logic gates displayed four lines instead of the expected two or N lines.
+
+  The redundant hardcoded lines were removed.
+
+### 2. Junction Positions Not Updating When Host Wires Move
+
+- 🐛→✅ Junction endpoints now store their relative positions along the host wire path, using the segment index and the fractional distance along that segment.
+
+  When a host wire changes its route due to rotation or movement of a connected component, `DesignScene::notifyWireRouteChanged()` updates all dependent wires and their graphical junction positions.
+
+  A recursion-depth guard has also been added to protect against potential circular dependencies.
+
+### 3. Active Components List Was Empty After Reopening Projects
+
+- 🐛→✅ `ActiveComponentsPanel::componentIds()` and `setComponentIds()` were introduced.
+
+  The active components list is now included in project serialization and restoration.
+
+### 4. Overview Panel Was Too Small
+
+- 🐛→✅ The fixed height of 110 pixels was removed.
+
+  The panel's Size Policy was changed to Expanding, allowing it to occupy the available space within its layout using the stretch factor.
+
+### 5. Initial Zoom and Zoom In/Out Toolbar Buttons
+
+- 🐛→✅ The primary issue was caused by the permanently enabled `AnchorUnderMouse` setting.
+
+  When clicking toolbar zoom buttons, the cursor was no longer positioned over the canvas. Consequently, the view attempted to zoom around an invalid cursor position, causing unexpected content movement and making the buttons appear non-functional.
+
+  The behavior was corrected:
+
+  - The default anchor is now `AnchorViewCenter`.
+  - `AnchorUnderMouse` is enabled temporarily only during mouse-wheel scrolling.
+  - Initial zoom is now explicitly configured using:
+
+    `DesignView::setZoomPercent(70.0)`
+
+  This provides consistent and predictable initial zoom behavior.
+
+---
+
+## Project Status
+
+ProteusClone is currently under active development.
+
+The application already includes a functional schematic editor, component library, component manipulation, electrical wiring, project serialization, and behavioral models for selected digital components.
+
+A complete circuit simulation engine, multi-pin component support, and runtime state persistence remain future development tasks.
+
+---
+
+<p align="center">
+  <i>Engineering ideas into practical solutions.</i>
+</p>
