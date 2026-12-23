@@ -11,7 +11,7 @@
 <p align="center">
   <img src="screenshots/photo_1_2026-12-23_06-41-51.jpg" width="32%">
   <img src="screenshots/photo_2_2026-12-23_06-41-51.jpg" width="32%">
-  <img src="screenshots/photo_3_2026-12-23_06-41-51.jp" width="32%">
+  <img src="screenshots/photo_3_2026-12-23_06-41-51.jpg" width="32%">
 </p>
 
 ## ساختار درختی پروژه
